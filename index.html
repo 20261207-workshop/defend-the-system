@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学習ゲームテンプレート — ここから新しいゲームを作る</title>
+  <meta name="description" content="社内向けの学習ゲームを静的サイトとして作るための最小テンプレート。">
+  <link rel="preload" href="assets/fonts/ChakraPetch-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/JetBrainsMono.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%230b1423' stroke='%235ef1ff' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23ffd36c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><b data-i18n="title"></b><small data-i18n="tagline"></small></div>
+      <dl class="stats">
+        <div><dt data-i18n="score"></dt><dd id="score">0</dd></div>
+        <div><dt data-i18n="best"></dt><dd id="best">0</dd></div>
+      </dl>
+      <nav class="toggles" data-i18n-label="menu">
+        <button id="menu" data-i18n="menu"></button>
+        <button id="pause" data-i18n="pause" aria-pressed="false" title="P"></button>
+        <button id="mute" data-i18n="mute" aria-pressed="false" title="M"></button>
+        <button id="lang" data-i18n="lang" title="L"></button>
+      </nav>
+    </header>
+    <main class="stage">
+      <section class="playfield">
+        <div class="board-wrap">
+          <canvas id="board" tabindex="0" role="application" data-i18n-label="board" aria-describedby="key-help"></canvas>
+          <div id="banner" aria-hidden="true"></div>
+        </div>
+        <div class="touch" role="group" data-i18n-label="touchControls"></div>
+      </section>
+      <aside class="side">
+        <section class="card-wrap"><h2 data-i18n="latestCard"></h2><div id="card-panel"></div></section>
+        <section>
+          <h2 data-i18n="controls"></h2>
+          <ul id="key-help" class="keys">
+            <li data-i18n="keyPause"></li>
+            <li data-i18n="keyOther"></li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+    <footer>
+      <label><input type="checkbox" id="reduced"><span data-i18n="reduced"></span></label>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </footer>
+    <p id="storage-warning" class="warning" role="alert" hidden></p>
+  </div>
+  <dialog id="overlay" aria-labelledby="dialog-title"></dialog>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

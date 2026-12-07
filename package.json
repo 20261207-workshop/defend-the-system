@@ -1,0 +1,14 @@
+{
+  "name": "e-learning-gaming-standard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tools/*.test.mjs",
+    "simulate": "node tools/simulate.mjs",
+    "serve": "node tools/serve.mjs",
+    "smoke": "node tools/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Keeps the SHA-pinned actions current (the version comment is updated too).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  # Browser smoke test tooling only; the published site has no dependencies.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
