@@ -1,42 +1,57 @@
-# e-ラーニング ゲーム標準
+# Defend the System
 
-社内向けの学習ゲームを静的サイトとして作り、GitHub Pages でホストするためのテンプレートリポジトリです。ジャンルに依存しない最小限のモジュール構成とテストだけを含みます。
+**止めるだけでは、守れない。** 開発から本番へ流れる変更を守る、ブラウザーのセキュリティ学習タワーディフェンスです。インストール・アカウント不要。日本語で開始し、英語にも切り替えられます。
 
-このテンプレートに落ち物パズルのロジックと学習カード 8 枚を追加した完成サンプル「ブロックスタック」は、別リポジトリ [`20261207-workshop/e-learning-gaming-standard-sample`](https://github.com/20261207-workshop/e-learning-gaming-standard-sample) で公開しています。
+![ゲーム画面](docs/screenshot.png)
 
-## 開発環境の準備とローカル確認
+## 遊び方
 
-開発・検証用の Node.js は `mise.toml` と `mise.lock` で固定しています。ルートの `package.json` は検証専用で、公開サイトには含まれません。
+総合演習（M6）は **100秒・3ウェーブ・30件の変更**。正常な変更18件と脅威12件が同じ経路を流れます。安全な変更を14件以上出荷し、健全性を残し、流出キーと依存関係負債を解消すれば成功です。修正した脅威も安全な変更として再出荷できます。
+
+1. 対策を選び、表示された工程に配置します。初期予算は100。最初は Push Protection、Secret Scanning、CodeQL、Rulesets が役立ちます。
+2. 正常な変更のチェックとビルドは自動進行。安全な出荷で予算+5、脅威の阻止で+3。後工程へ防御を広げましょう。配置済みの対策は選択して強化・売却できます。
+3. 保留理由を確認し、修正・差し戻し・承認を選びます。修正は原則4、Copilot Autofix のコード修正案は無料。修正後は PR の再チェック、再ビルド、証明を経て再出荷します。保留は12秒で差し戻されます。
+4. 流出済みキーは失効（全件で4）、既存の依存関係負債は更新（全件で8）が必要です。未解決リスクは8秒ごとに健全性を下げます。第3ウェーブの偽装コードには CodeQL の強化が必要です。
+
+検出だけでは停止できません。Rulesets による強制、流入防止と失効、証明と検証と承認を組み合わせます。危険な保留を承認すると本番に問題が流れ、安全な変更も全部差し戻すと出荷目標を達成できません。
+
+終了画面に大きなスコア、出荷数、阻止数、問題数、変更ID付きの時系列を表示。「同じミッションに再挑戦」で同じシードの変更順を再現します。学習カード12枚とハイスコアは、このブラウザーの `localStorage` にのみ保存します。
+
+## 操作
+
+| 操作 | 方法 |
+|---|---|
+| 対策の選択・配置・強化・売却 | マウス・タッチ／Tab、Shift+Tab、Enter、Space |
+| 最初の保留を修正／差し戻し／承認 | R／B／A（画面の選択欄から別の保留も選択可） |
+| キー失効／依存関係更新 | K／D |
+| 一時停止／倍速 | P、Esc／F |
+| サウンド／言語 | M／L |
+
+初期ミュート。メニュー・タブ非表示では進行が止まります。「動きを減らす」またはOS設定で連続移動と演出を抑制できます。小画面・拡大時は縦スクロールで全操作にアクセスできます。
+
+## ローカル確認・検証
+
+公開物は HTML、CSS、ES Modules、Canvas 2D のみ。以下の開発ツールはプレイヤーには不要です。
 
 ```sh
 mise install
-npm run serve
-# http://127.0.0.1:8000/ を開く（?seed=123 で乱数シードを固定可能）
+mise exec -- npm ci
+mise exec -- npm run serve
+# http://127.0.0.1:8000/ （?seed=123 でミッションを固定）
+mise exec -- npm test
+mise exec -- npm run simulate
+mise exec -- npm exec --no -- playwright install chromium
+mise exec -- npm run smoke -- docs/screenshot.png
 ```
 
-## テスト
+ブラウザーテストは実時間で100秒の勝利プレイを操作し、防御なし・全件差し戻しの敗北も並行確認します。URL省略時は静的サーバーを自動で起動・終了します。
 
-```sh
-npm test              # ロジックテスト・標準準拠チェック
-npm run simulate      # シード付きライフサイクル検証
+## 公開・設計
 
-# ブラウザー自動テスト（URL を省くとローカル静的サーバーを自動起動して終了）
-npm ci
-npm exec --no -- playwright install chromium
-npm run smoke -- smoke-screenshot.png
-```
+GitHub Pages の Source を **GitHub Actions** に設定し、レビューした変更を `main` へマージすると既存のワークフローで公開します。公開対象は `index.html`、`css/`、`js/`、`assets/` だけ。外部API、CDN、アクセス解析、実際のGitHub・クラウド連携はありません。
 
-## テンプレート利用と公開
+初版は単一の総合演習。M1〜M5の個別ミッション、アカウント、ランキング、マルチプレイ、実コードのスキャンは含みません。セキュリティ機能の役割を学ぶ簡略モデルで、製品の設定手順や完全な脅威モデルではありません。
 
-1. Use this template → Create a new repository でリポジトリを作成します。
-2. Settings → Pages → Source を GitHub Actions に設定します（Enterprise Cloud の公開範囲も同じ画面で確認）。
-3. 企画資料と [`docs/TEMPLATE-GUIDE.md`](docs/TEMPLATE-GUIDE.md) を使って新しいゲームを実装し、`main` へマージすると自動デプロイされます。
+設計と要件対応は [docs/DESIGN.md](docs/DESIGN.md)、技術標準は [AGENTS.md](AGENTS.md)、テンプレートの拡張手順は [docs/TEMPLATE-GUIDE.md](docs/TEMPLATE-GUIDE.md) を参照してください。企画資料の非公開原本・社内URL・個人情報は同梱していません。
 
-## ドキュメントとライセンス
-
-- [`AGENTS.md`](AGENTS.md): 技術標準（要件・モジュール構成・アクセシビリティ・CI/CD）
-- [`docs/TEMPLATE-GUIDE.md`](docs/TEMPLATE-GUIDE.md): 企画資料から新しいゲームを作る手順
-- [`docs/DESIGN.md`](docs/DESIGN.md): 設計メモのテンプレート
-- [`20261207-workshop/e-learning-gaming-standard-sample`](https://github.com/20261207-workshop/e-learning-gaming-standard-sample): 完成サンプル「ブロックスタック」
-
-同梱フォント（Chakra Petch、JetBrains Mono）は SIL Open Font License です（`assets/fonts/OFL-*.txt`）。
+同梱フォントは SIL Open Font License（`assets/fonts/OFL-*.txt`）。画像は Canvas 2D、効果音は Web Audio で生成します。

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>学習ゲームテンプレート — ここから新しいゲームを作る</title>
-  <meta name="description" content="社内向けの学習ゲームを静的サイトとして作るための最小テンプレート。">
+  <title>Defend the System — 止めるだけでは、守れない。</title>
+  <meta name="description" content="安全な変更を出荷しながら脅威を止める、100秒のセキュリティ学習ゲーム。">
   <link rel="preload" href="assets/fonts/ChakraPetch-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%230b1423' stroke='%235ef1ff' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23ffd36c'/%3E%3C/svg%3E">
@@ -21,27 +21,68 @@
       <nav class="toggles" data-i18n-label="menu">
         <button id="menu" data-i18n="menu"></button>
         <button id="pause" data-i18n="pause" aria-pressed="false" title="P"></button>
+        <button id="speed" data-i18n="speed" aria-pressed="false" title="F"></button>
         <button id="mute" data-i18n="mute" aria-pressed="false" title="M"></button>
         <button id="lang" data-i18n="lang" title="L"></button>
       </nav>
     </header>
+    <section class="missionbar">
+      <span class="mission-tag" data-i18n="mission"></span><span id="wave"></span>
+      <span id="next-threat"></span>
+    </section>
+    <dl class="dashboard">
+      <div><dt data-i18n="health"></dt><dd id="health">100</dd><progress id="health-meter" max="100" value="100" data-i18n-label="health"></progress></div>
+      <div><dt data-i18n="shipments"></dt><dd id="shipments">0 / 14</dd><progress id="ship-meter" max="14" value="0" data-i18n-label="shipments"></progress></div>
+      <div><dt data-i18n="budget"></dt><dd id="budget">100</dd></div>
+      <div><dt data-i18n="remaining"></dt><dd id="remaining">100</dd></div>
+    </dl>
     <main class="stage">
       <section class="playfield">
+        <div class="phase-labels"><span data-i18n="wave1"></span><span data-i18n="wave2"></span><span data-i18n="wave3"></span></div>
         <div class="board-wrap">
           <canvas id="board" tabindex="0" role="application" data-i18n-label="board" aria-describedby="key-help"></canvas>
           <div id="banner" aria-hidden="true"></div>
         </div>
-        <div class="touch" role="group" data-i18n-label="touchControls"></div>
-      </section>
-      <aside class="side">
-        <section class="card-wrap"><h2 data-i18n="latestCard"></h2><div id="card-panel"></div></section>
-        <section>
+        <p class="legend" data-i18n="legend"></p>
+        <section class="control-panel">
+          <h2 data-i18n="defensePanel"></h2>
+          <div class="select-row">
+            <label><span data-i18n="defenseSelect"></span><select id="defense-select"></select></label>
+            <label><span data-i18n="stageSelect"></span><select id="stage-select"></select></label>
+          </div>
+          <p id="defense-description"></p>
+          <div class="touch" role="group" data-i18n-label="touchControls">
+            <button id="place"></button><button id="upgrade"></button><button id="sell"></button>
+          </div>
+          <p class="muted small" data-i18n="placementHint"></p>
+          <div id="installed"></div>
+        </section>
+        <section class="control-panel">
           <h2 data-i18n="controls"></h2>
           <ul id="key-help" class="keys">
-            <li data-i18n="keyPause"></li>
-            <li data-i18n="keyOther"></li>
+            <li data-i18n="keyBuild"></li><li data-i18n="keyHold"></li><li data-i18n="keyRisk"></li>
+            <li data-i18n="keyPause"></li><li data-i18n="keyOther"></li>
           </ul>
         </section>
+      </section>
+      <aside class="side">
+        <section class="holds-panel">
+          <h2 data-i18n="holds"></h2>
+          <p id="no-holds" data-i18n="noHolds"></p>
+          <div id="hold-controls" hidden>
+            <label><span data-i18n="holdSelect"></span><select id="hold-select"></select></label>
+            <p id="hold-info" role="status"></p>
+            <p id="autofix-hint" data-i18n="autofixReady" hidden></p>
+            <div class="touch"><button id="repair"></button><button id="return" data-i18n="return"></button><button id="approve" data-i18n="approve"></button></div>
+            <p class="muted small" data-i18n="approveWarning"></p>
+          </div>
+        </section>
+        <section>
+          <h2 data-i18n="risks"></h2><p id="risk-counts" role="status"></p>
+          <div class="touch"><button id="revoke" data-i18n="revoke"></button><button id="fix-debt" data-i18n="fixDebt"></button></div>
+          <p class="muted small" data-i18n="riskHint"></p>
+        </section>
+        <section class="card-wrap"><h2 data-i18n="latestCard"></h2><div id="card-panel"></div></section>
       </aside>
     </main>
     <footer>

@@ -1,30 +1,33 @@
 import assert from 'node:assert/strict';
-import { createGame, startGame, update, unlockNextCard, finishGame, on } from '../js/state.js';
+import { createGame, startGame, update, placeDefense, resolveHold } from '../js/state.js';
 import { CARDS } from '../js/content.js';
+import { expertPolicy } from './mission-policy.mjs';
 
-const RUNS = Number(process.argv[2]) || 4;
-
-function run(seed) {
+function play(seed, policy) {
   const game = createGame({ seed });
-  let gameOverEvents = 0;
-  on(game, 'gameOver', () => { gameOverEvents++; });
   startGame(game);
-  const rolls = [];
-  for (let i = 0; i < CARDS.length; i++) {
-    update(game, 0.25);
-    rolls.push(Math.floor(game.random() * 1000));
-    unlockNextCard(game);
-    game.score += 100;
-  }
-  finishGame(game, 'completed');
-  return { seed, status: game.status, time: Number(game.time.toFixed(4)), score: game.score, cards: game.cards.length, gameOverEvents, rolls: rolls.join(',') };
+  while (game.status === 'playing') { policy(game); update(game, 1 / 60); }
+  return game;
 }
-
-const seeds = Array.from({ length: RUNS }, (_, i) => 1000 + i * 7919);
-const results = seeds.map(run);
-console.table(results);
-
-assert.deepEqual(run(seeds[0]), results[0], 'same seed must reproduce the same run');
-assert.ok(results.every((r) => r.status === 'over' && r.gameOverEvents === 1), 'every run must finish cleanly');
-assert.ok(results.every((r) => r.cards === CARDS.length), `every run must unlock all ${CARDS.length} cards`);
-console.log(`OK: deterministic across ${RUNS} seeded runs; unlocked ${CARDS.length}/${CARDS.length} cards.`);
+const snapshot = ({ random, listeners, ...game }) => game;
+for (const seed of [1, 7, 42, 20261207, 4294967295]) {
+  const a = play(seed, expertPolicy), b = play(seed, expertPolicy);
+  assert.deepEqual(snapshot(a), snapshot(b), 'same seed and actions must reproduce');
+  assert.equal(a.won, true);
+  assert.ok(a.time >= 60 && a.time <= 120);
+  assert.ok(a.shipped >= 14 && a.health > 0 && a.keys.length === 0 && a.debt.length === 0);
+  assert.deepEqual([...a.cards].sort(), CARDS.map((card) => card.id).sort());
+  assert.ok(a.timeline.some((entry) => entry.event === 'recheck'));
+  console.log(`seed ${seed}: ${Math.round(a.time)}s, shipped ${a.shipped}, stopped ${a.blocked}, health ${a.health}, score ${a.score}, cards ${a.cards.length}/${CARDS.length}`);
+}
+const idle = play(42, () => {});
+assert.equal(idle.won, false);
+assert.equal(idle.reason, 'healthLost');
+const blanket = play(42, (game) => {
+  placeDefense(game, 'environments', 10);
+  for (const packet of game.packets) if (packet.hold && !packet.done) resolveHold(game, packet.id, 'return');
+});
+assert.equal(blanket.won, false);
+assert.equal(blanket.reason, 'targetLost');
+assert.equal(blanket.shipped, 0);
+console.log(`no defense: ${idle.reason} at ${Math.round(idle.time)}s; block everything: ${blanket.reason} at ${Math.round(blanket.time)}s`);
